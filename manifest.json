@@ -1,0 +1,18 @@
+{
+  "name": "KazeDrift",
+  "short_name": "KazeDrift",
+  "description": "Free 3D BMW M8 street driving & drift game in Kitano Valley.",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#061118",
+  "theme_color": "#061118",
+  "icons": [
+    {
+      "src": "tools/kazedrift.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
