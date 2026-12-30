@@ -133,12 +133,16 @@ export function controller({world:W,bmw,traffic,camera,audio,settings,notice,onI
     if(free(X,Z,yaw)){car.x=X;car.z=Z;car.yaw=yaw}
   }else if(free(X,Z,car.yaw)){
     car.x=X;car.z=Z
-  }else if(!free(car.x,car.z,car.yaw)&&abs(car.speed)>0.05){
-    // Allow backing/driving straight out if slightly wedged into a roadside wall or fence
-    const bx=car.x-sin(car.yaw)*Math.sign(car.speed)*dt*4.5
-    const bz=car.z-cos(car.yaw)*Math.sign(car.speed)*dt*4.5
-    if(free(bx,bz,car.yaw)){car.x=bx;car.z=bz}
-    else{car.x=X;car.z=Z}
+  }else if(!free(car.x,car.z,car.yaw)){
+    // Wedged against a wall or traffic car: allow sliding straight out with W or S
+    if(gas||back){
+      const moveDir=back&&!gas?1:-1
+      const step=dt*6.5
+      const ex=car.x+sin(car.yaw)*moveDir*step
+      const ez=car.z+cos(car.yaw)*moveDir*step
+      car.x=ex;car.z=ez
+      car.yaw=yaw
+    }
   }else{
     if(u>3&&time-lastImpact>.28){
       audio.cue('bump');lastImpact=time;susp=clamp(0.03+u/160,0.035,0.16)
