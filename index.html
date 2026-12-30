@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>KazeDrift · Free 3D BMW M8 Street Driving Game in Kitano</title>
+<meta name="description" content="Play KazeDrift free in your browser — drive a widebody BMW M8 Competition through Kitano Valley & Kasumi Pass. Hit 500+ km/h nitro, drift, race 10-gate time trials, toggle neon underglow, and switch weather in real-time 3D.">
+<meta name="keywords" content="KazeDrift, KazeDrift game, 3D driving game, free browser racing game, BMW M8 driving game, drift game online, Kitano Valley, Three.js car game">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#08141d">
+<meta property="og:title" content="KazeDrift — 3D BMW M8 Street Driving & Drift Game">
+<meta property="og:description" content="Race, drift, and free-drive a widebody BMW M8 through Kitano Valley in KazeDrift. Free 3D browser driving game with Time Trials, Nitro, Neon Underglow, and Speed Traps.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KazeDrift">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="KazeDrift — Free 3D Street Driving Game">
+<meta name="twitter:description" content="Hit 500+ km/h nitro, drift, and race through Kitano Valley. Play KazeDrift free in your browser.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"KazeDrift","alternateName":"KazeDrift Kitano","genre":["Racing","Driving","Simulation","Open World"],"playMode":"SinglePlayer","applicationCategory":"Game","operatingSystem":"Web Browser","description":"Free 3D browser driving game featuring a widebody BMW M8 Competition in Kitano Valley with Time Trials, drift scoring, nitro boost, speed traps, neon underglow, and dynamic weather."}
+</script>
+<link rel="icon" type="image/svg+xml" href="tools/kazedrift.svg">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="style.css?v=20261231d">
+<link rel="stylesheet" href="touch.css?v=20261231d">
+<script type="importmap">
+{"imports":{"three":"./vendor/package/build/three.module.js","three/addons/":"./vendor/package/examples/jsm/"}}
+</script>
+</head>
+<body style="margin:0;background:#111315;color:white">
+<canvas id="world" style="width:100vw;height:100vh;display:block"></canvas>
+<div id="app"><div class="load">
+  <div class="load-eyebrow"><i></i>KITANO VALLEY &nbsp;/&nbsp; JAPAN &nbsp;/&nbsp; STREET EDITION</div>
+  <div class="kd-logo-wrap" aria-label="KAZEDRIFT">
+    <svg class="kd-emblem" viewBox="0 0 120 72" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="kdBlade" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#f6fbff"/>
+          <stop offset="32%" stop-color="#9aa7b2"/>
+          <stop offset="56%" stop-color="#dde6ec"/>
+          <stop offset="82%" stop-color="#303840"/>
+          <stop offset="100%" stop-color="#8b99a6"/>
+        </linearGradient>
+        <linearGradient id="kdEdge" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#141a20"/>
+          <stop offset="50%" stop-color="#4de2ff"/>
+          <stop offset="100%" stop-color="#bcf5dc"/>
+        </linearGradient>
+      </defs>
+      <path d="M18 62 32 10h17l-6 23 26-23h21L58 37l22 25H60L43 41l-5 21H18Z" fill="#0b1015" transform="translate(3,4)"/>
+      <path d="M18 62 32 10h17l-6 23 26-23h21L58 37l22 25H60L43 41l-5 21H18Z" fill="#232b33" transform="translate(1.5,2)"/>
+      <path d="M18 62 32 10h17l-6 23 26-23h21L58 37l22 25H60L43 41l-5 21H18Z" fill="url(#kdBlade)" stroke="#f0f7fb" stroke-width="1"/>
+      <path d="M6 52 Q 46 38 114 20" stroke="url(#kdEdge)" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>
+    <div class="kd-wordmark" role="heading" aria-level="1">
+      <div class="kd-depth" aria-hidden="true">KAZEDRIFT</div>
+      <div class="kd-rim" aria-hidden="true">KAZEDRIFT</div>
+      <div class="kd-face">KAZEDRIFT</div>
+      <div class="kd-sheen" aria-hidden="true">KAZEDRIFT</div>
+    </div>
+  </div>
+  <b></b>
+  <span id="stage">INITIALIZING THE VALLEY</span>
+  <div class="load-tip" id="loadTip">TIP &mdash; HOLD <b>SHIFT</b> FOR NITRO BOOST</div>
+</div></div>
+<section id="failure" hidden role="alert" style="position:fixed;inset:0;z-index:1000;background:#111315;padding:8vh 7vw;overflow:auto;user-select:text;font:17px/1.5 'Segoe UI',sans-serif">
+  <h2>KazeDrift · Failed to start the game</h2>
+  <p>Open this link in Chrome or Safari with WebGL 2 and hardware acceleration enabled. Check your internet connection and refresh the page.</p>
+  <pre style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+</section>
+<script type="module">
+const host=null
+const qa=false
+const failure=document.getElementById('failure')
+const report=console.error.bind(console)
+function fail(error){
+  if(!failure.hidden)return
+  const detail=String(error?.stack||error?.message||error).slice(0,8192)
+  failure.querySelector('pre').textContent=detail
+  failure.hidden=false
+  report(error)
+  host?.postMessage('fatal:'+detail)
+}
+window.addEventListener('error',e=>fail(e.error||e.message+' '+e.filename+':'+e.lineno))
+window.addEventListener('unhandledrejection',e=>fail(e.reason))
+if(qa)console.error=(...args)=>fail('ERR '+args.join(' '))
+const tips=[
+  'TIP &nbsp;·&nbsp; Hold <b>SHIFT</b> for 500+ km/h Nitro Boost',
+  'TIP &nbsp;·&nbsp; Press <b>G</b> to switch <b>SPORT / RACE / DRIFT</b>',
+  'TIP &nbsp;·&nbsp; Press <b>U</b> to cycle 3D Neon Underglow colors',
+  'TIP &nbsp;·&nbsp; Press <b>T</b> to start the 10-Gate Time Trial',
+  'TIP &nbsp;·&nbsp; Press <b>K</b> anytime to snap a PNG screenshot',
+  'TIP &nbsp;·&nbsp; Press <b>Q</b> to cycle Weather live while driving'
+]
+let tipIdx=0
+const tipEl=document.getElementById('loadTip')
+const tipTimer=setInterval(()=>{if(!tipEl?.isConnected){clearInterval(tipTimer);return};tipIdx=(tipIdx+1)%tips.length;tipEl.innerHTML=tips[tipIdx]},2200)
+try{
+  const game=await import('./src/game.js')
+  await game.start(qa)
+  clearInterval(tipTimer)
+  if(!qa&&failure.hidden)host?.postMessage('ready')
+}catch(error){clearInterval(tipTimer);fail(error)}
+</script>
+</body>
+</html>
